@@ -1,6 +1,6 @@
 # SSH Manager for Sophos Firewall (Linux and macOS shell, Python)
 
-Linux and macOS port of [SSH Manager for Sophos Firewall](https://github.com/LucarToni/ssh-manager-Sophos-Firewall), the monitor-only PowerShell dashboard for Windows. Same features, same security model, same approach: a console dashboard in the shell, started from its folder, nothing to install but Python.
+Linux and macOS port of [[SSH Manager for Sophos Firewall](https://github.com/LucarToni/ssh-manager-Sophos-Firewall](https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell)), the monitor-only PowerShell dashboard for Windows. Same features, same security model, same approach: a console dashboard in the shell, started from its folder, nothing to install but Python.
 
 > **Stable since 1.0.0.** All features of the Windows edition are ported and tested on macOS and Linux (Ubuntu 26.04) against SFOS 23. The fleet command stays EXPERIMENTAL, as on Windows. Platform design and decisions: [docs/design.md](docs/design.md).
 
