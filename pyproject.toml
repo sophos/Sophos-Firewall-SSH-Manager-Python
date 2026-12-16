@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sophos-ssh-manager"
+dynamic = ["version"]
+description = "Monitor-only shell dashboard for Sophos Firewalls on Linux and macOS: reachability, pinned host keys, key login, HA role, uptime."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# Standard library only, by design: needs only Python 3.10+ and the system OpenSSH client.
+# tests/test_repo.py fails if a dependency is added here or imported in src/.
+dependencies = []
+classifiers = [
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: System :: Networking :: Monitoring",
+]
+
+[project.optional-dependencies]
+# Developer tools only. The tests themselves need nothing: python3 -m unittest
+# Exact versions, like Pester / PSScriptAnalyzer in the Windows CI: a new release can add rules and fail the build
+# without a code change. Bump them here on purpose, run the checks, fix what they find.
+dev = ["ruff==0.17.6", "mypy==2.4.1"]
+
+[project.scripts]
+sophos-ssh-manager = "sophos_ssh_manager.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "sophos_ssh_manager.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# S = bandit's security checks. The rest: bug patterns and style that stay quiet on correct code.
+select = [
+    "E", "F", "W", "I", "B", "UP", "S", "RUF",
+    "A", "BLE", "C4", "EXE", "FURB", "G", "INT", "LOG", "N", "PGH", "PIE", "RET", "RSE", "SLOT", "T10", "TID", "YTT",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests deliberately open permissions, use odd paths and run fixed commands to check the refusals.
+"tests/*" = ["S101", "S103", "S108", "S603"]
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.10"
+strict = true

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime output and data (normally under XDG folders; ignored in case a path points here)
+logs/
+*.log
+firewalls.json
+known_hosts
+known_hosts.scan
+key/
+jobs/
+
+# Keys and secrets of any kind
+id_*
+*.pem
+*.key
+*.ppk
+*.pfx
+*.p12
+*.dpapi
+.env
+.env.*
+
+# Local tool settings
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store

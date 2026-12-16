@@ -1,0 +1,25 @@
+#!/bin/sh
+# Start the tool from its folder, no install: ./sophos-ssh-manager
+# Picks Python 3.10+ from fixed absolute paths only and runs it isolated (-I):
+# PYTHONPATH, PYTHONSTARTUP and user site-packages are ignored.
+
+PATH=/usr/bin:/bin
+export PATH
+
+here=$(cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
+
+case $(uname -s) in
+    Linux)  candidates="/usr/bin/python3 /usr/local/bin/python3" ;;
+    # Never /usr/bin/python3 on macOS: it is 3.9 and, without Command Line Tools, opens an install dialog.
+    Darwin) candidates="/opt/homebrew/bin/python3 /usr/local/bin/python3 /Library/Frameworks/Python.framework/Versions/Current/bin/python3" ;;
+    *)      echo "sophos-ssh-manager: runs on Linux and macOS only." >&2; exit 2 ;;
+esac
+
+for py in $candidates; do
+    if [ -x "$py" ] && "$py" -I -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+        exec "$py" -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from sophos_ssh_manager.__main__ import main; sys.exit(main())' "$here/src" "$@"
+    fi
+done
+
+echo "sophos-ssh-manager: no Python 3.10 or later found in: $candidates" >&2
+exit 2
