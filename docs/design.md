@@ -1,6 +1,6 @@
 # Design
 
-Python 3.10+ on **Linux and macOS**, shell only, standard library only, one codebase for both. Port of [ssh-manager-Sophos-Firewall](https://github.com/LucarToni/ssh-manager-Sophos-Firewall) (Windows, PowerShell) with the same features and the same security model. The Windows tool stays maintained; this project does not replace it.
+Python 3.10+ on **Linux and macOS**, shell only, standard library only, one codebase for both. A replica of the PowerShell tool [Sophos-Firewall-SSH-Manager-Powershell](https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell) (Sophos GitHub organisation), with the same features and the same security model. The PowerShell tool is the reference: shared behavior follows it, and only the platform mechanisms below differ. It stays maintained; this project does not replace it.
 
 ## Same approach as the Windows edition
 

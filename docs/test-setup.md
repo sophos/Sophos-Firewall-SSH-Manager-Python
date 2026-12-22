@@ -36,7 +36,9 @@ git clone https://github.com/sophos/Sophos-Firewall-SSH-Manager-Python.git ssh-m
 cd ssh-manager-Sophos-Firewall-py
 ```
 
-The repository is private: authenticate first, for example with `gh auth login`, a personal access token or an SSH deploy key. Clone into a folder only you can write (e.g. `~/tools/`).
+Clone into a folder only you can write (e.g. `~/tools/`). If the clone asks for a user name, the repository is not public (yet) and you need access to it: authenticate first, for example with `gh auth login`, a personal access token or an SSH deploy key.
+
+This page sets up a machine for testing. For a permanent headless monitoring server (dedicated user, start at boot, alerts, Proxmox VE VM) see [headless-linux.md](headless-linux.md).
 
 ## Run the tests
 

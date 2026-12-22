@@ -1,8 +1,10 @@
 # SSH Manager for Sophos Firewall (Linux and macOS shell, Python)
 
-Linux and macOS port of https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell, the monitor-only PowerShell dashboard for Windows. Same features, same security model, same approach: a console dashboard in the shell, started from its folder, nothing to install but Python.
+Python replica of the PowerShell tool **[Sophos-Firewall-SSH-Manager-Powershell](https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell)** in the Sophos GitHub organisation, for Linux and macOS. The PowerShell tool is the original and the reference: this edition rebuilds it feature for feature, with the same security model, the same firewall-side behavior, status texts and critical-command rules, and the same approach: a console dashboard in the shell, started from its folder, nothing to install but Python. Only the operating system mechanisms differ (key storage, scheduled runs, file permissions): [docs/design.md](docs/design.md).
 
-> **Stable since 1.0.0.** All features of the Windows edition are ported and tested on macOS and Linux (Ubuntu 26.04) against SFOS 23. The fleet command stays EXPERIMENTAL, as on Windows. Platform design and decisions: [docs/design.md](docs/design.md).
+On Windows, use the PowerShell tool. This edition does not replace it.
+
+> **Stable since 1.0.0.** All features of the PowerShell tool 1.0.0 are replicated and tested on macOS and Linux (Ubuntu 26.04) against SFOS 23. The fleet command stays EXPERIMENTAL, as in the PowerShell tool.
 
 ## Features
 
@@ -11,7 +13,6 @@ Linux and macOS port of https://github.com/sophos/Sophos-Firewall-SSH-Manager-Po
 - History of every status change (OK, WARN, FAIL) in `dashboard-history.log`, so a failure at night is still visible in the morning.
 - Optional fleet command (EXPERIMENTAL): one command on many firewalls (Advanced Shell or Device Console), only after typing `RUN`; critical commands need a second confirmation. `[X]` on the dashboard or `./sophos-ssh-manager --fleet`. Every run is logged per firewall.
 - Fleet file download: `[4]` in the fleet command copies one log file from `/log` of every selected firewall to this computer, see [Download file](#download-file).
-
 - Scheduled one-shot fleet commands (launchd on macOS; systemd user timers on Linux).
 - Import of firewall list and pinned host keys from the Windows edition: `./sophos-ssh-manager --import-windows <copy of %LOCALAPPDATA%\SophosSshManager>`.
 
@@ -75,8 +76,19 @@ How it works: SCP/SFTP on SFOS runs as the Unix user `admin`, which cannot read 
 - The file arrives as `<name>.part` and is renamed when complete; a failure, timeout or stop deletes it. `S`, `Esc` or `Ctrl+C` aborts all downloads.
 - The firewall log gets the full local path, size and SHA-256 of each file. Not schedulable.
 
+## Security
+
+The private key is encrypted and its passphrase is sealed for your user (login keychain on macOS, `systemd-creds` on Linux); the data folder is owner-only; every SSH call uses hardened options and pinned host keys. Run the tool under a dedicated non-admin account: it does not protect against malware running as the same user. Details, known limitations and private reporting: [SECURITY.md](SECURITY.md).
+
 ## License and disclaimer
 
-[MIT](LICENSE). Provided as is, without warranty. Use on production firewalls at your own risk.
+[MIT](LICENSE). Provided "as is", without warranty. Use on production firewalls at your own risk.
 
-Personal side project, built and maintained in my own time. I work for Sophos, but this is not a Sophos product: Sophos does not develop, review, endorse or support it. Do not contact Sophos Support about this tool; open a GitHub issue instead. "Sophos" and "Sophos Firewall" are trademarks of Sophos Ltd., used only to describe compatibility.
+Copyright 2026 Sophos Ltd. Developed by LucarToni.
+
+## Support and Contribution
+
+This project is an open-source tool developed by an engineer within Sophos (LucarToni), who also maintains the project.
+The tool is provided to help the Sophos Firewall community and is not part of an officially supported Sophos product.
+For questions, issues, feature requests, or contributions, please open a GitHub issue. Do not contact Sophos Support regarding this tool.
+"Sophos" and "Sophos Firewall" are trademarks of Sophos Ltd. and are used solely to describe compatibility.
