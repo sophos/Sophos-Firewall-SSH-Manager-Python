@@ -4,7 +4,7 @@ Python replica of the PowerShell tool **[Sophos-Firewall-SSH-Manager-Powershell]
 
 On Windows, use the PowerShell tool. This edition does not replace it.
 
-> **Stable since 1.0.0.** All features of the PowerShell tool 1.0.0 are replicated and tested on macOS and Linux (Ubuntu 26.04) against SFOS 23. The fleet command stays EXPERIMENTAL, as in the PowerShell tool.
+> **Stable since 1.0.0.** All features of the PowerShell tool 1.1.0 are replicated and tested on macOS and Linux (Ubuntu 26.04) against SFOS 23. The fleet command stays EXPERIMENTAL, as in the PowerShell tool.
 
 ## Features
 

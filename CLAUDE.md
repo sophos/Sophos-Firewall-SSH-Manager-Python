@@ -1,6 +1,6 @@
 # SSH Manager for Sophos Firewall - Linux and macOS shell / Python port
 
-Targets: Linux and macOS, one codebase. Python 3.10+ port of the Windows PowerShell tool (public repo `sophos/Sophos-Firewall-SSH-Manager-Powershell`, numbered from 1.0.0; the private pre-release repo `LucarToni/ssh-manager-Sophos-Firewall` (2.x numbering) has its local clone usually at `../Sophos SSH Manager`); all features ported in 1.0.0. Platforms, building blocks and decisions D1-D3: `docs/design.md`. Changes to shared behavior (validation, status texts, critical command rules, file formats) should stay in step with the Windows edition: check the matching PowerShell function first.
+Targets: Linux and macOS, one codebase. Python 3.10+ port of the Windows PowerShell tool (public repo `sophos/Sophos-Firewall-SSH-Manager-Powershell`, numbered from 1.0.0; the private pre-release repo `LucarToni/ssh-manager-Sophos-Firewall` (2.x numbering) has its local clone usually at `../Sophos SSH Manager`); all features ported in 1.0.0, in step with its 1.1.0 since this edition's 1.1.0. Platforms, building blocks and decisions D1-D3: `docs/design.md`. Changes to shared behavior (validation, status texts, critical command rules, file formats) should stay in step with the Windows edition: check the matching PowerShell function first.
 
 ## Layout
 

@@ -87,12 +87,12 @@ def update_standalone_window(row: Row, r: CheckResult, now: float, cfg: Config, 
     re-form; then flag WARN and fall back to the normal interval. Returns seconds until the next full check."""
     logged_in = r.ssh in ("Shell OK", "Login OK")
     if not (logged_in and "Standalone" in (r.ha_state, r.ha_role)):
-        if logged_in and row.standalone_since:
+        if logged_in and row.standalone_since is not None:
             minutes = int((now - row.standalone_since) / 60)
             events.add(f"{row.fw.name}: OK - HA peer back after {minutes}m (cluster re-formed).")
             row.standalone_since = None
         return cfg.ssh_interval
-    if not row.standalone_since:
+    if row.standalone_since is None:
         row.standalone_since = now
     age = now - row.standalone_since
     age_m, lim_m = math.floor(age / 60), int(cfg.ha_give_up / 60)

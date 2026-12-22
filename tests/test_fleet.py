@@ -1,6 +1,7 @@
 """Fleet command: Pester cases of the Windows repo (critical rules, run state), helpers, logs, and the worker
 against the fake SFOS console (prompts, auto-yes, --More--, Ctrl+C, force stop, reboot, Device Console)."""
 
+import io
 import os
 import stat
 import sys
@@ -8,10 +9,12 @@ import tempfile
 import threading
 import time
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 from sophos_ssh_manager.engine import SshSession
 from sophos_ssh_manager.fleet import (
+    CRITICAL_LIMIT,
     MAX_OUTPUT,
     ExecResult,
     Live,
@@ -28,9 +31,30 @@ from sophos_ssh_manager.fleet import (
     shell_command,
     shell_end_problem,
 )
+from sophos_ssh_manager.fleetui import FleetConfig, show_dry_run
 from sophos_ssh_manager.store import Firewall
 
 FAKE = str(Path(__file__).resolve().parent / "fake_sfos.py")
+
+
+class DryRunTests(unittest.TestCase):
+    def show(self, command: str) -> str:
+        with tempfile.TemporaryDirectory() as d:
+            cfg = FleetConfig(log_dir=Path(d), dry_run=True)
+            out = io.StringIO()
+            with redirect_stdout(out):
+                show_dry_run([Firewall.new("fw01", "10.0.0.1", 22)], "shell", command, False,
+                             critical_matches("shell", command), cfg, [])
+            return out.getvalue()
+
+    def test_names_what_the_check_cannot_see(self) -> None:
+        # Without a match the dry run says what a text pattern check misses (Windows edition 1.1.0).
+        text = self.show("echo cmVib290 | base64 -d | sh")
+        self.assertIn(f"Critical : no match. {CRITICAL_LIMIT}", text)
+        self.assertIn("hidden in a script, a variable or encoded text", CRITICAL_LIMIT)
+        text = self.show("reboot")
+        self.assertIn("Critical : YES", text)
+        self.assertNotIn(CRITICAL_LIMIT, text)
 
 
 class CriticalTests(unittest.TestCase):

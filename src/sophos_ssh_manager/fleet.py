@@ -72,6 +72,8 @@ CRITICAL_RULES: list[tuple[tuple[str, ...], str, str]] = [
     (("shell",), "install / remove packages or firmware",
      r"\b(opkg|rpm|dpkg|apt(-get)?|yum|dnf)\b\s+(\S+\s+)*(remove|erase|purge|install|upgrade|-e|-i|-U)\b"),
 ]
+CRITICAL_LIMIT = ("It is a text pattern check, no safety guarantee: commands hidden in a script, a variable or "
+                  "encoded text are not seen.")
 _CRITICAL = [(modes, why, re.compile(rx, re.IGNORECASE)) for modes, why, rx in CRITICAL_RULES]
 _ASK_RX = re.compile(r"(\(y/n\)|\[y/n\]|\(yes/no\)|\[yes/no\]|\by/n\b\s*[:?]?|\?|password\s*:)\s*$", re.IGNORECASE)
 _MORE_RX = re.compile(r"(?m)^\s*-+\s*More\s*-+\s*")

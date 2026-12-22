@@ -4,6 +4,20 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
+In step with the PowerShell tool's [1.1.0](https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell/compare/v1.0.0...v1.1.0). Two of its fixes were already in this edition's 1.0.0: the download size check with `stat` instead of `wc -c`, and check times on a steady clock instead of the wall clock. Its scheduled job fix needed no change here: the job file check never had that fault; the same bad job files are now tested.
+
+### Changed
+
+- Dashboard: the `NAME` and `HOST:PORT` columns are 30 characters wide (before: 18 and 26), so most FQDNs fit. In a window too narrow for that (below about 132 columns), width that no entry uses goes to `DETAIL / UPTIME` first, then `HOST:PORT` is shortened before `NAME`.
+- Fleet command: when no critical rule matches, the prompt before `RUN` and the dry run say what the check cannot see (commands hidden in a script, a variable or encoded text).
+
+### Fixed
+
+- Dashboard: the note after `[R]` ("Recheck started ...") is timed on the steady clock as well, so a wall clock set back no longer keeps it on screen.
+- Dashboard: an HA cluster seen Standalone at steady clock time 0 kept restarting its wait for the peer instead of warning after 15 minutes. Practically unreachable, fixed for exactness as in the PowerShell tool.
+
 ## [1.0.0] - 2026-12-22
 
 First release. Python replica of the PowerShell tool [Sophos-Firewall-SSH-Manager-Powershell](https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell) for Linux and macOS (feature level of its 1.0.0), tested on macOS 27 (Apple silicon) and Ubuntu 26.04 against SFOS 23, including an HA pair. Version numbering starts here; the development tags before it (0.1.0 to 1.2.2) were removed.
@@ -26,5 +40,6 @@ First release. Python replica of the PowerShell tool [Sophos-Firewall-SSH-Manage
 - The fleet command stays EXPERIMENTAL, as on Windows: it can change firewall configuration.
 - Tested only by automated tests, not yet on a real machine: `systemd-creds` sealing with a TPM2, the passphrase file fallback on systemd older than 256, an HA pair from Linux, and a scheduled job after logging out with lingering enabled.
 
-[Unreleased]: https://github.com/sophos/Sophos-Firewall-SSH-Manager-Python/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/sophos/Sophos-Firewall-SSH-Manager-Python/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/sophos/Sophos-Firewall-SSH-Manager-Python/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sophos/Sophos-Firewall-SSH-Manager-Python/releases/tag/v1.0.0

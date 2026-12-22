@@ -30,6 +30,7 @@ from .commands import session_opener
 from .engine import SshSession, start_helper
 from .errors import ToolError
 from .fleet import (
+    CRITICAL_LIMIT,
     LABELS,
     MAX_ANSWERS,
     MAX_OUTPUT,
@@ -283,7 +284,7 @@ def show_dry_run(targets: list[Firewall], mode: str, command: str, answer_yes: b
     if critical:
         write_lines("Red", f"Critical : YES - see warning below, a real run needs CONFIRM {len(targets)}")
     else:
-        write_lines("Gray", "Critical : no match (pattern check only - not a safety guarantee)")
+        write_lines("Gray", f"Critical : no match. {CRITICAL_LIMIT}")
     write_lines("Gray", f"Timeout  : {cfg.cmd_timeout}s per firewall, max {cfg.max_parallel} parallel",
                 f"Logs     : {cfg.log_dir}", "")
     _dry_targets([(fw, firewall_log_path(cfg.log_dir, fw).name) for fw in targets], cfg, blocked)
@@ -643,6 +644,8 @@ def fleet_session(ctx: Context, targets: list[Firewall], cfg: FleetConfig) -> No
             write_lines("Red", f"AUTO-YES ON: y/n questions are answered yes on all {len(targets)} firewall(s).")
         if crit:
             write_lines("Red", "CRITICAL command detected - a second confirmation follows.")
+        else:
+            write_lines("DarkGray", f"No critical rule matched. {CRITICAL_LIMIT}")
         if not read_run("schedule it" if when else "execute", "executing", "schedule it" if when else "execute now",
                         partial(show_dry_run, targets, mode, command, yes, crit, cfg, blocked, when)):
             continue

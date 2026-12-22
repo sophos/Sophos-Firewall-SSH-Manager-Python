@@ -149,7 +149,11 @@ class JobFileTests(DataDirTestCase):
                        {"Id": ID1}, {"AtUtc": "never"},
                        # bool("false") is True: a string must not turn auto-yes on
                        {"AnswerYes": "false"}, {"AnswerYes": 0}, {"TaskGone": "no"}, {"TargetNames": 5},
-                       {"TargetNames": [1]}, {"Critical": "rm"}, {"Result": None}):
+                       {"TargetNames": [1]}, {"Critical": "rm"}, {"Result": None},
+                       # Content checks, each with the right type (Windows edition 1.1.0 fixed these there).
+                       {"Mode": "Shell"}, {"Command": ""}, {"Command": "iptables \u2013F"},
+                       {"Command": "uptime\nreboot"}, {"FirewallIds": []}, {"FirewallIds": ["fw01"]},
+                       {"Status": "Ready"}, {"Status": "pending"}):
             with self.subTest(change=change):
                 path.write_text(json.dumps({**job, **change}))
                 self.assertIsNone(jobs.read_job(self.paths, job["Id"]))

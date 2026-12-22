@@ -8,7 +8,14 @@ import unittest
 from datetime import datetime
 
 from sophos_ssh_manager.checks import CheckResult
-from sophos_ssh_manager.dashboard import View, format_age, format_interval, render
+from sophos_ssh_manager.dashboard import (
+    MIN_DETAIL_WIDTH,
+    View,
+    dashboard_columns,
+    format_age,
+    format_interval,
+    render,
+)
 from sophos_ssh_manager.errors import ToolError
 from sophos_ssh_manager.fleetui import STOP_KEYS
 from sophos_ssh_manager.lock import DashboardLock
@@ -162,6 +169,42 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("\x07", raw)
 
 
+class ColumnTests(unittest.TestCase):
+    """Cases of the Windows edition's Get-DashboardColumns tests."""
+
+    @staticmethod
+    def fws(name_len: int, host_len: int, count: int = 1) -> list[Firewall]:
+        return [Firewall(f"id{i}", "n" * name_len, "h" * host_len, 22) for i in range(count)]
+
+    def test_widths(self) -> None:
+        cases = [
+            # Room for everything: always 30, also with short entries.
+            (159, 8, 12, 30, 30), (159, 40, 60, 30, 30), (132, 29, 29, 30, 30),
+            # 120-column window: unused width goes to DETAIL first, then HOST:PORT is cut before NAME.
+            (119, 28, 12, 29, 18), (119, 8, 28, 18, 29), (119, 28, 28, 29, 18), (79, 28, 28, 18, 18),
+        ]
+        for width, n, h, name, addr in cases:
+            with self.subTest(width=width, name_len=n, host_len=h):
+                cw = dashboard_columns(width, self.fws(n, h))
+                self.assertEqual((cw["NAME"], cw["HOST:PORT"]), (name, addr))
+
+    def test_room_for_detail_from_108_columns(self) -> None:
+        for width in range(108, 201):
+            with self.subTest(width=width):
+                cw = dashboard_columns(width, self.fws(40, 60))
+                self.assertGreaterEqual(width - 1 - sum(cw.values()), MIN_DETAIL_WIDTH)
+
+    def test_no_firewalls_and_row_count(self) -> None:
+        self.assertGreaterEqual(dashboard_columns(119, [])["NAME"], 18)
+        self.assertEqual(dashboard_columns(200, self.fws(5, 5, 100))["#"], 4)
+
+    def test_fqdn_fits_in_a_wide_window(self) -> None:
+        name, host = "branch-office-muenchen-01", "fw01.branch.example.com"
+        r = Row(fw=Firewall.new(name, host, 2222), next_probe=T, next_ssh=T, status="OK")
+        line = [ANSI.sub("", x) for x in render([r], View(header="h"), 160, 30, NOW, T)][4]
+        self.assertIn(f"{name}{' ' * (30 - len(name))}{host}:2222", line)
+
+
 class StandaloneWindowTests(unittest.TestCase):
     def test_wait_then_warn_then_recover(self) -> None:
         cfg, events = Config(), Events()
@@ -181,6 +224,17 @@ class StandaloneWindowTests(unittest.TestCase):
         update_standalone_window(r, back, T + 20 * 60, cfg, events)
         self.assertIsNone(r.standalone_since)
         self.assertIn("ha: OK - HA peer back after 20m (cluster re-formed).", events.items[-1])
+
+    def test_window_that_starts_at_clock_zero(self) -> None:
+        # A steady time of 0.0 is a time, not "never": the wait must not restart on every rescan.
+        cfg, events = Config(), Events()
+        r = row("ha")
+        res = CheckResult(status="OK", ssh="Shell OK", ha_role="Primary", ha_state="Standalone")
+        update_standalone_window(r, res, 0.0, cfg, events)
+        self.assertEqual(r.standalone_since, 0.0)
+        res = CheckResult(status="OK", ssh="Shell OK", ha_role="Primary", ha_state="Standalone")
+        update_standalone_window(r, res, 16 * 60.0, cfg, events)
+        self.assertEqual(res.status, "WARN")
 
     def test_events_keep_newest(self) -> None:
         events = Events(limit=2)

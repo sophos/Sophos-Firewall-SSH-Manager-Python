@@ -9,7 +9,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from . import APP_NAME, __version__, fleetui, screens
@@ -59,6 +59,27 @@ def paint_clipped(segments: list[tuple[str, str]], width: int) -> str:
     return out
 
 
+MIN_DETAIL_WIDTH = 20
+
+
+def dashboard_columns(width: int, firewalls: list[Firewall]) -> dict[str, int]:
+    """NAME and HOST:PORT get 30 each, enough for most FQDNs. With both at 30, a 120-column window has no room
+    for DETAIL and the rows would be cut: there, first give back what no entry uses, then cut HOST:PORT before
+    NAME."""
+    # '#' grows with the row count: a 3-digit number in a width of 3 runs into STATE ("200OK").
+    cw = {"#": max(3, len(str(len(firewalls))) + 1), "STATE": 8, "NAME": 30, "HOST:PORT": 30, "SSH": 9, "HA": 15,
+          "LAT": 7, "CHECKED": 9}
+    used = {"NAME": max((len(f.name) + 1 for f in firewalls), default=0),
+            "HOST:PORT": max((len(format_host_port(f)) + 1 for f in firewalls), default=0)}
+    short = MIN_DETAIL_WIDTH + 1 + sum(cw.values()) - width
+    for floor in ({k: max(18, v) for k, v in used.items()}, {"NAME": 18, "HOST:PORT": 18}):
+        for k in ("HOST:PORT", "NAME"):
+            cut = max(0, min(short, cw[k] - floor[k]))
+            cw[k] -= cut
+            short -= cut
+    return cw
+
+
 @dataclass
 class View:
     """What the dashboard shows besides the rows; page and page_count are updated by render."""
@@ -85,9 +106,7 @@ def render(rows: list[Row], view: View, width: int, height: int, now: datetime, 
         f"FAIL {counts['FAIL']}  WARN {counts['WARN']}  OK {counts['OK']}", "Cyan")
     add(view.header, "DarkGray")
     add("-" * width, "DarkGray")
-    # '#' grows with the row count: a 3-digit number in a width of 3 runs into STATE ("200OK").
-    cw = {"#": max(3, len(str(len(rows))) + 1), "STATE": 8, "NAME": 18, "HOST:PORT": 26, "SSH": 9, "HA": 15,
-          "LAT": 7, "CHECKED": 9}
+    cw = dashboard_columns(width, [r.fw for r in rows])
     detail_w = max(10, width - 1 - sum(cw.values()))
     add(" " + "".join(fit(k, w) for k, w in cw.items()) + "DETAIL / UPTIME", "White")  # fit() clips it
 
@@ -113,7 +132,7 @@ def render(rows: list[Row], view: View, width: int, height: int, now: datetime, 
             (fit(r.status, cw["STATE"]), color),
             (fit(r.fw.name, cw["NAME"]) + fit(format_host_port(r.fw), cw["HOST:PORT"]), "Gray"),
             (fit(r.ssh, cw["SSH"]), color),
-            (fit(format_ha(r.fw, r.ha_state), cw["HA"]), "Yellow" if r.standalone_since else "Cyan"),
+            (fit(format_ha(r.fw, r.ha_state), cw["HA"]), "Yellow" if r.standalone_since is not None else "Cyan"),
             (fit(lat, cw["LAT"]) + fit(format_age(r.last_check, steady_now), cw["CHECKED"]), "Gray"),
             (fit(detail, detail_w), "Gray" if r.status == "OK" else color),
         ], width))
@@ -156,7 +175,7 @@ class Dashboard:
                     f"OpenSSH {major}.{minor}"),
             notices=notices,
         )
-        self._flash_until: datetime | None = None
+        self._flash_until: float | None = None  # steady clock
 
     def _open_history(self, log_dir: Path, notices: list[str]) -> History | None:
         """A log folder that cannot be made owner-only turns the history off; monitoring still starts."""
@@ -178,15 +197,15 @@ class Dashboard:
             self.events.add(f"Firewall list not reloaded - {e}")
 
     def _flash(self, text: str, seconds: int = 5) -> None:
-        self.view.flash, self._flash_until = text, datetime.now() + timedelta(seconds=seconds)
+        self.view.flash, self._flash_until = text, steady() + seconds
 
     def draw(self, term: Terminal) -> None:
-        now = datetime.now()
-        if self._flash_until and now >= self._flash_until:
+        steady_now = steady()
+        if self._flash_until is not None and steady_now >= self._flash_until:
             self.view.flash = self._flash_until = None
         self.view.events = self.events.items
         width, height = size()
-        term.draw(render(list(self.scheduler.rows.values()), self.view, width, height, now, steady()))
+        term.draw(render(list(self.scheduler.rows.values()), self.view, width, height, datetime.now(), steady_now))
 
     def screen(self, term: Terminal, action: Callable[[], None]) -> None:
         """A text screen in normal line mode; errors and Ctrl+C end only the screen, never monitoring."""
