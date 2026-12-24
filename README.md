@@ -1,10 +1,8 @@
 # SSH Manager for Sophos Firewall (Linux and macOS shell, Python)
 
-Python replica of the PowerShell tool **[Sophos-Firewall-SSH-Manager-Powershell](https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell)** in the Sophos GitHub organisation, for Linux and macOS. The PowerShell tool is the original and the reference: this edition rebuilds it feature for feature, with the same security model, the same firewall-side behavior, status texts and critical-command rules, and the same approach: a console dashboard in the shell, started from its folder, nothing to install but Python. Only the operating system mechanisms differ (key storage, scheduled runs, file permissions): [docs/design.md](docs/design.md).
+Python replica of the PowerShell tool **[Sophos-Firewall-SSH-Manager-Powershell](https://github.com/sophos/Sophos-Firewall-SSH-Manager-Powershell)** in the Sophos GitHub organization, for Linux and macOS. The PowerShell tool is the original and the reference: this edition rebuilds it feature for feature, with the same security model, the same firewall-side behavior, status texts and critical-command rules, and the same approach: a console dashboard in the shell, started from its folder, nothing to install but Python. Only the operating system mechanisms differ (key storage, scheduled runs, file permissions): [docs/design.md](docs/design.md).
 
 On Windows, use the PowerShell tool. This edition does not replace it.
-
-> **Stable since 1.0.0.** All features of the PowerShell tool 1.1.0 are replicated and tested on macOS and Linux (Ubuntu 26.04) against SFOS 23. The fleet command stays EXPERIMENTAL, as in the PowerShell tool.
 
 ## Features
 
@@ -84,11 +82,12 @@ The private key is encrypted and its passphrase is sealed for your user (login k
 
 [MIT](LICENSE). Provided "as is", without warranty. Use on production firewalls at your own risk.
 
-Copyright 2026 Sophos Ltd. Developed by LucarToni.
+Copyright 2026 Sophos Ltd.
 
 ## Support and Contribution
 
-This project is an open-source tool developed by an engineer within Sophos (LucarToni), who also maintains the project.
-The tool is provided to help the Sophos Firewall community and is not part of an officially supported Sophos product.
+This project is an open-source tool developed and maintained by an engineer within Sophos (LucarToni). It is provided to help the Sophos Firewall community and is not part of an officially supported Sophos product.
+
 For questions, issues, feature requests, or contributions, please open a GitHub issue. Do not contact Sophos Support regarding this tool.
+
 "Sophos" and "Sophos Firewall" are trademarks of Sophos Ltd. and are used solely to describe compatibility.
